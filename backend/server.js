@@ -5,8 +5,13 @@ const express = require('express');
 const createRepairInformationRouter = require('./routes/repair-information');
 const path = require('path');
 const createRepairResourcesRouter = require('./routes/repair-resources');
+const createAuth = require('./routes/auth');
 
 const app = express();
+// Password verification and login checks for technician routes.
+const auth = createAuth();
+app.use('/auth', auth.router);
+app.use(['/repairs', '/notes', '/parts', '/photos'], auth.requireLogin);
 app.use(createRepairInformationRouter(db));
 app.use(createRepairResourcesRouter(db));
 app.use(express.json());

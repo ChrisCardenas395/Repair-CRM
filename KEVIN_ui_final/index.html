@@ -92,8 +92,16 @@
 
               <fieldset class="form_section">
                 <legend><h3>Device</h3></legend>
+                <!-- Device types match the options in the database -->
                 <label for="deviceType">Device Type</label>
-                <input type="text" id="deviceType" required />
+                <select id="deviceType" required>
+                  <option value="">Select Device Type</option>
+                  <option value="Handheld">Handheld</option>
+                  <option value="Home Console">Home Console</option>
+                  <option value="Controller">Controller</option>
+                  <option value="Accessory">Accessory</option>
+                  <option value="Other">Other</option>
+                </select>
 
                 <label for="brand">Brand</label>
                 <input type="text" id="brand" required />
@@ -156,6 +164,7 @@
             </fieldset>
           </div>
 
+          <!-- Diagnosis: save changes for the selected repair -->
           <p id="details-save-message" role="status"></p>
           <form id="diagnosis-form">
             <fieldset class="form_section">
@@ -166,6 +175,7 @@
             </fieldset>
           </form>
 
+          <!-- Parts: add and update the parts used for a repair -->
           <fieldset class="form_section">
             <legend><h3>Parts</h3></legend>
             <div id="parts-list"></div>
@@ -180,6 +190,7 @@
             </form>
           </fieldset>
 
+          <!-- Edit history: show changes saved by the backend -->
           <fieldset class="form_section">
             <legend><h3>Edit history</h3></legend>
             <ol id="edit-history"></ol>

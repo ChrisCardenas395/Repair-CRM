@@ -624,3 +624,28 @@ button {
   display: block;
 }
 /* --------------------------COLLAPSE----------------------------- */
+
+/* Match the device dropdown to the other form inputs. */
+#deviceType {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+/* Styling for order cards when they live inside Kanban columns */
+.work-column .order-card {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 80px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 16px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}

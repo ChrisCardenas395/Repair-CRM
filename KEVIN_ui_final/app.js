@@ -6,6 +6,7 @@ let repairs = [];
 let selectedRepair = null;
 let selectionVersion = 0;
 let saving = false;
+const newRepairs = new Set();
 
 // Requests go to the Express server that serves this page.
 async function request(url, options = {}) {
@@ -14,6 +15,10 @@ async function request(url, options = {}) {
     headers: options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' },
   });
   const result = response.status === 204 ? null : await response.json();
+  if (response.status === 401 && !url.startsWith('/auth/')) {
+    document.getElementById('passwordOverlay').style.display = 'flex';
+    document.getElementById('password').focus();
+  }
   if (!response.ok) throw new Error(result?.error || `Request failed (${response.status})`);
   return result;
 }
@@ -21,6 +26,7 @@ function json(method, body) { return { method, body: JSON.stringify(body) }; }
 function input(id) { return document.getElementById(id).value.trim(); }
 function report(error) { alert(error.message || 'The request could not be completed.'); }
 
+// Orders: show the repairs returned by the backend.
 function renderOrders() {
   const query = searchInput.value.trim().toLowerCase();
   document.querySelectorAll('[data-repair-id]').forEach(card => card.remove());
@@ -29,12 +35,29 @@ function renderOrders() {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'order-card';
+    card.id = `order-${repair.repair_id}`;
+    card.draggable = true;
     card.dataset.repairId = repair.repair_id;
     card.textContent = repair.model || `Repair #${repair.repair_id}`;
     card.title = `Repair #${repair.repair_id} for ${repair.customer}`;
     card.addEventListener('click', () => selectRepair(repair.repair_id));
-    document.querySelector('.orders-sidebar').insertBefore(card, document.querySelector('.create-order'));
+    // Use Chris's drag handlers with the saved repair ID.
+    card.addEventListener('dragstart', event => {
+      if (saving) return event.preventDefault();
+      selectionVersion++;
+      event.dataTransfer.setData('text/plain', card.id);
+      event.dataTransfer.effectAllowed = 'move';
+      card.style.opacity = '0.4';
+    });
+    card.addEventListener('dragend', () => { card.style.opacity = '1'; });
+    const column = columns[statuses.indexOf(repair.status)];
+    if (column && !newRepairs.has(repair.repair_id)) {
+      placeCard(card, column);
+    } else {
+      document.querySelector('.orders-sidebar').insertBefore(card, document.querySelector('.create-order'));
+    }
   }
+  if (!selectedRepair) columns.forEach(column => { column.querySelector('.customer-request').hidden = true; });
 }
 async function loadOrders() {
   repairs = await request('/repairs');
@@ -42,6 +65,59 @@ async function loadOrders() {
 }
 searchForm.addEventListener('submit', event => { event.preventDefault(); renderOrders(); });
 searchInput.addEventListener('input', renderOrders);
+
+// Put the saved card in its status column and open that column.
+function placeCard(card, column) {
+  const previousColumn = card.closest('.work-column');
+  column.querySelector('.content').insertBefore(card, column.querySelector('.customer-request'));
+  column.classList.remove('collapsed');
+  column.classList.add('expanded');
+  column.querySelector('.collapsible').style.display = 'none';
+  column.querySelector('.expand-button').style.display = 'block';
+  // Close the previous column if there are no orders left in it.
+  if (previousColumn && previousColumn !== column && !previousColumn.querySelector('.order-card')) {
+    previousColumn.classList.remove('expanded');
+    previousColumn.classList.add('collapsed');
+    previousColumn.querySelector('.collapsible').style.display = 'block';
+    previousColumn.querySelector('.expand-button').style.display = 'none';
+  }
+}
+
+// Drag and drop: save the status before moving the card on the page.
+columns.forEach((column, index) => {
+  column.addEventListener('dragover', event => { event.preventDefault(); });
+  column.addEventListener('drop', async event => {
+    event.preventDefault();
+    if (saving) return;
+    const card = document.getElementById(event.dataTransfer.getData('text/plain'));
+    if (!card || !card.matches('.order-card[data-repair-id]')) return;
+    const repair = repairs.find(repair => repair.repair_id === Number(card.dataset.repairId));
+    if (!repair) return;
+    const status = statuses[index];
+    if (repair.status === status) {
+      newRepairs.delete(repair.repair_id);
+      placeCard(card, column);
+      return;
+    }
+    saving = true;
+    let saved = false;
+    try {
+      await request(`/repairs/${repair.repair_id}/status`, json('PATCH', { status }));
+      saved = true;
+      repair.status = status;
+      newRepairs.delete(repair.repair_id);
+      placeCard(card, column);
+      if (selectedRepair?.repair_id === repair.repair_id) {
+        const [updated, history] = await Promise.all([request(`/repairs/${repair.repair_id}`), request(`/repairs/${repair.repair_id}/history`)]);
+        selectedRepair = updated;
+        fillWorkspace(updated, history);
+        renderHistory(history);
+      }
+    } catch (error) {
+      report(new Error(saved ? `Status saved, but the details could not refresh. Reopen the repair. ${error.message}` : `Could not move the order. ${error.message}`));
+    } finally { saving = false; }
+  });
+});
 
 // Keep the team's existing expand and collapse behavior.
 for (const column of columns) {
@@ -67,6 +143,7 @@ function openForm() { document.getElementById('popupOverlay').style.display = 'f
 function closeForm() { if (!saving) document.getElementById('popupOverlay').style.display = 'none'; }
 function closeDetails() { document.getElementById('detailsOverlay').style.display = 'none'; }
 
+// Order details: fill the existing popup with saved customer and device information.
 function showOrderDetails(repair) {
   const fields = {
     detailHeader: `${repair.type} for ${repair.customer_name}`,
@@ -107,6 +184,7 @@ function fillWorkspace(repair, history) {
   document.querySelector('.empty-state').hidden = true;
 }
 
+// Photos: display the images saved for the selected repair.
 function showPhotos(preview, photos) {
   preview.replaceChildren();
   for (const photo of photos) {
@@ -208,6 +286,7 @@ for (const [index, column] of columns.entries()) {
   });
 }
 
+// Create order: save the form to MySQL before adding it to the page.
 document.getElementById('repairOrderForm').addEventListener('submit', async event => {
   event.preventDefault();
   if (saving) return;
@@ -226,6 +305,7 @@ document.getElementById('repairOrderForm').addEventListener('submit', async even
       customer_comments: input('complaint'),
     }));
     created = true;
+    newRepairs.add(result.repair_id);
     event.target.reset();
     document.getElementById('popupOverlay').style.display = 'none';
     await loadOrders();
@@ -240,13 +320,27 @@ function validDeviceType(value) {
   return ['Handheld', 'Home Console', 'Controller', 'Accessory', 'Other'].find(type => type.toLowerCase() === value.toLowerCase());
 }
 
-// Keep the team's existing popup; this does not verify a password on the server.
-document.getElementById('passwordForm').addEventListener('submit', event => {
+// The popup only closes after the server accepts the password.
+let signingIn = false;
+document.getElementById('passwordForm').addEventListener('submit', async event => {
   event.preventDefault();
-  document.getElementById('passwordOverlay').style.display = 'none';
+  if (signingIn) return;
+  signingIn = true;
+  const password = document.getElementById('password');
+  password.disabled = true;
+  try {
+    await request('/auth/login', json('POST', { password: password.value }));
+    password.value = '';
+    document.getElementById('passwordOverlay').style.display = 'none';
+    try { await loadOrders(); } catch (error) { report(new Error(`Signed in, but could not load repairs. Reload to try again. ${error.message}`)); }
+  } catch (error) {
+    password.value = '';
+    report(error);
+  } finally { password.disabled = false; signingIn = false; password.focus(); }
 });
 const partStatuses = ['Needed', 'Ordered', 'Received', 'Installed'];
 
+// Edit history: list the changes recorded for this repair.
 function renderHistory(history) {
   const list = document.getElementById('edit-history');
   list.replaceChildren();
@@ -297,6 +391,7 @@ function label(text, control) {
   return label;
 }
 
+// Parts: show saved parts with their edit and delete buttons.
 function renderParts(parts) {
   const list = document.getElementById('parts-list');
   list.replaceChildren();
@@ -349,6 +444,7 @@ async function refreshParts(repair) {
   renderParts(repair.parts);
 }
 
+// Diagnosis: send the updated text to the backend.
 document.getElementById('diagnosis-form').addEventListener('submit', event => {
   event.preventDefault();
   const diagnosis = document.getElementById('diagnosis').value.trim() || null;
@@ -357,6 +453,7 @@ document.getElementById('diagnosis-form').addEventListener('submit', event => {
     repair.diagnosis = diagnosis;
   });
 });
+// Add part: save its name, quantity, and status.
 document.getElementById('part-form').addEventListener('submit', event => {
   event.preventDefault();
   const fields = { part_name: input('part-name'), quantity: Number(input('part-quantity')), status: input('part-status') };
@@ -366,4 +463,10 @@ document.getElementById('part-form').addEventListener('submit', event => {
   }, refreshParts);
 });
 
-loadOrders().catch(report);
+// Reuse an existing session on refresh, and otherwise wait for the password.
+request('/auth/session').then(async session => {
+  if (session.authenticated && !signingIn) {
+    document.getElementById('passwordOverlay').style.display = 'none';
+    await loadOrders();
+  }
+}).catch(report);
