@@ -1,6 +1,6 @@
 const express = require('express');
 const multer = require('multer');
-const sharp = require('sharp');
+const processPhoto = require('../photo-processing');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs/promises');
@@ -84,22 +84,16 @@ function storedFilename(imageUrl) {
 
 async function encodePhoto(file) {
   try {
-    const image = sharp(file.buffer, { limitInputPixels: 20000000, failOn: 'warning' });
-    const metadata = await image.metadata();
-    if (metadata.format !== IMAGE_TYPES[file.mimetype] || (metadata.pages || 1) > 1) {
-      throw new Error('Unsupported image content');
-    }
-    // Decode and rewrite the image instead of saving untrusted upload bytes.
-    // This also removes metadata and keeps large camera images manageable.
-    const buffer = await image.rotate()
-      .resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 85 }).toBuffer();
+    // Both processors check the image content and save a clean WebP image.
+    const buffer = await processPhoto(file);
     if (buffer.length > MAX_PHOTO_BYTES) {
       throw new RequestError(413, 'Processed photo exceeds the 5 MB limit');
     }
     return buffer;
   } catch (error) {
     if (error instanceof RequestError) throw error;
+    if (error.photoStatus === 503) throw new RequestError(503, 'Photo processing is unavailable. Try again shortly.');
+    if (error.photoStatus === 413) throw new RequestError(413, 'Processed photo exceeds the 5 MB limit');
     throw new RequestError(415, 'Upload a valid, nonanimated JPEG, PNG, or WebP image under 20 megapixels');
   }
 }
