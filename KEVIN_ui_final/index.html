@@ -156,6 +156,35 @@
             </fieldset>
           </div>
 
+          <p id="details-save-message" role="status"></p>
+          <form id="diagnosis-form">
+            <fieldset class="form_section">
+              <legend><h3>Diagnosis</h3></legend>
+              <label for="diagnosis">Diagnosis</label>
+              <textarea id="diagnosis" rows="3"></textarea>
+              <button type="submit">Save diagnosis</button>
+            </fieldset>
+          </form>
+
+          <fieldset class="form_section">
+            <legend><h3>Parts</h3></legend>
+            <div id="parts-list"></div>
+            <form id="part-form">
+              <label for="part-name">New part name</label>
+              <input id="part-name" maxlength="100" required />
+              <label for="part-quantity">Quantity</label>
+              <input id="part-quantity" type="number" min="1" max="2147483647" step="1" value="1" required />
+              <label for="part-status">Status</label>
+              <select id="part-status"><option>Needed</option><option>Ordered</option><option>Received</option><option>Installed</option></select>
+              <button type="submit">Add part</button>
+            </form>
+          </fieldset>
+
+          <fieldset class="form_section">
+            <legend><h3>Edit history</h3></legend>
+            <ol id="edit-history"></ol>
+          </fieldset>
+
           <div class="form_actions">
             <button type="button" onclick="closeDetails()">Close</button>
           </div>
