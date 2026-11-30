@@ -20,6 +20,9 @@ const PORT = process.env.PORT || 4380;
 const BOARD_STATUSES =  ['Received', 'Under Review', 'Waiting for Parts', 'In Progress', 'Done', 'Shipped'];
 app.use(express.static(path.join(__dirname, '..', 'KEVIN_ui_final')));
 
+const TRACK_TOKEN = /^[a-f0-9]{64}$/;
+const PHOTO_DIR = path.join(__dirname, 'uploads', 'repair-photos');
+
 app.get('/repairs', async (req, res) => {
   try {
     const [rows] = await db.query(`
@@ -195,6 +198,102 @@ app.patch('/repairs/:id/status', async (req, res) => {
     res.status(500).json({ error: 'Could not update status' });
   } finally {
     conn.release();
+  }
+});
+
+app.get('/track/:token/data', async (req, res) => {
+  const token = req.params.token;
+
+  if (!TRACK_TOKEN.test(token)) {
+    return res.status(404).json({ error: 'Repair not found' });
+  }
+
+  try {
+    const [repairs] = await db.query(
+      `SELECT r.repair_id, r.status, r.date_created, r.expected_done,
+              d.type, d.brand, d.model
+       FROM repair_order r
+       JOIN device d ON r.device_id = d.device_id
+       WHERE r.link_token = ?`,
+      [token]
+    );
+
+    if (repairs.length === 0) {
+      return res.status(404).json({ error: 'Repair not found' });
+    }
+
+    const repair = repairs[0];
+
+    const [notes] = await db.query(
+      'SELECT body, created_at FROM note WHERE repair_id = ? AND is_public = TRUE ORDER BY created_at',
+      [repair.repair_id]
+    );
+    const [parts] = await db.query(
+      'SELECT part_name, status FROM part WHERE repair_id = ?',
+      [repair.repair_id]
+    );
+    const [photos] = await db.query(
+      'SELECT photo_id, date_added FROM repair_photo WHERE repair_id = ? ORDER BY date_added',
+      [repair.repair_id]
+    );
+    const [updates] = await db.query(
+      'SELECT MAX(changed_at) AS last_updated FROM edit_history WHERE repair_id = ?',
+      [repair.repair_id]
+    );
+
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      order_number: repair.repair_id,
+      status: repair.status,
+      device: { type: repair.type, brand: repair.brand, model: repair.model },
+      date_created: repair.date_created,
+      expected_done: repair.expected_done,
+      last_updated: updates[0].last_updated,
+      notes,
+      parts,
+      photos: photos.map(photo => ({
+        url: `/track/${token}/photos/${photo.photo_id}`,
+        date_added: photo.date_added
+      }))
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not load repair' });
+  }
+});
+
+app.get('/track/:token/photos/:photoId', async (req, res) => {
+  const { token, photoId } = req.params;
+
+  if (!TRACK_TOKEN.test(token) || !/^[1-9]\d*$/.test(photoId)) {
+    return res.status(404).json({ error: 'Photo not found' });
+  }
+
+  try {
+    const [rows] = await db.query(
+      `SELECT p.image_url
+       FROM repair_photo p
+       JOIN repair_order r ON p.repair_id = r.repair_id
+       WHERE r.link_token = ? AND p.photo_id = ?`,
+      [token, photoId]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Photo not found' });
+    }
+
+    const filename = path.basename(rows[0].image_url);
+    res.sendFile(filename, {
+      root: PHOTO_DIR,
+      headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
+    }, (err) => {
+      if (err && !res.headersSent) {
+        res.status(404).json({ error: 'Photo not found' });
+      }
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not load photo' });
   }
 });
 
