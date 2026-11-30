@@ -11,17 +11,12 @@
   box-sizing: border-box;
 }
 
-html {
-  min-width: 1280px;
-  min-height: 832px;
-  background: #fff;
-}
-
+html,
 body {
-  min-width: 1280px;
-  min-height: 832px;
+  width: 100%;
   margin: 0;
-  background: #fff;
+  padding: 0;
+  overflow-x: hidden;
 }
 
 button,
@@ -40,25 +35,27 @@ button {
 }
 
 .workspace {
-  position: fixed;
-  width: 1280px;
-  min-width: 1280px;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 832px;
-  margin: 0 auto;
-  overflow: hidden;
+  margin: 0;
+  overflow: visible;
   background: #fff;
-
 }
 
 .orders-sidebar {
   position: fixed;
-  top: 146px;
+  top: 147px;
   left: 0;
   width: 250px;
-  min-height: 100vh;
+  height: calc(100vh - 147px);
   border-right: 2px solid #4f4f4f;
   background: #767676;
-  z-index: 10;
+  z-index: 90;
+  overflow-y: auto;
+  overscroll-behavior: auto;
 }
 
 /* .order-card {
@@ -83,13 +80,21 @@ button {
 } */
 
 .site-header {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
-  width: 1000vh;
-  height: 147px;
+  right: 0;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 147px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
   border-bottom: 4px solid #545454;
   background: #767676;
+  z-index: 100;
 }
 
 .active-navigation-background {
@@ -102,18 +107,24 @@ button {
 }
 
 .primary-navigation {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
 }
 
 .navigation-item {
-  position: absolute;
-  top: 17px;
+  position: relative;
+  top: auto;
+  left: auto;
   display: flex;
   width: 142px;
   height: 126px;
+  flex-shrink: 0;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   color: #000;
   font-size: 20px;
   font-weight: 400;
@@ -123,15 +134,11 @@ button {
 }
 
 .navigation-home {
-  left: 50px;
-}
-
-.navigation-request {
-  left: 250px;
+  left: 25px;
 }
 
 .navigation-policies {
-  left: 300px;
+  left: 100px;
 }
 
 .navigation-icon {
@@ -162,12 +169,14 @@ button {
 }
 
 .search-form {
-  position: absolute;
-  top: 46px;
-  left: 922px;
+  position: relative;
+  top: auto;
+  left: auto;
   display: flex;
   width: 340px;
+  max-width: 100%;
   height: 53px;
+  flex-shrink: 1;
   align-items: center;
   overflow: hidden;
   border-radius: 28px;
@@ -501,3 +510,134 @@ button {
   display: block;
 }
 /* --------------------------COLLAPSE----------------------------- */
+
+/* ---------------------------------FAQ PAGE (Problem for later) ------------------------------------ */
+/* .policies-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 40px;
+  box-sizing: border-box;
+  background-color: #fff;
+}
+
+.policies-page h1 {
+  position: absolute;
+  top: 166px;
+  left: 540px;
+  margin: 0;
+  font-family: "Gowun Batang", Georgia, serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 58px;
+  white-space: nowrap;
+} */
+/* ---------------------------------FAQ PAGE (Problem for later) ------------------------------------ */
+
+
+/* --------------------------------- FOOTER ------------------------------------ */
+.site-footer {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  width: auto;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 625px;
+  margin-left: 250px;
+  padding: 0 47px;
+  background: #767676;
+  color: #fff;
+}
+
+.footer-info {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.footer-info a {
+  color: #fff;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-social img {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.terms-page {
+  min-height: 100vh;
+}
+
+.terms-layout {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  flex-direction: column;
+  margin: 0;
+  background: #fff;
+}
+
+.terms-layout .site-footer {
+  flex: 0 0 76px;
+}
+
+.terms-content {
+  flex: 1 0 auto;
+  padding: 20px 47px 36px;
+  font-size: 24px;
+  line-height: 1.5;
+  overflow: visible;
+}
+
+.terms-content h1 {
+  margin: 0 0 28px;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.terms-content section {
+  margin: 0 0 32px;
+}
+
+.terms-content h2 {
+  margin: 0 0 12px;
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.terms-content p {
+  margin: 0 0 16px;
+}
+
+.terms-search-status {
+  color: #48484c;
+  font-size: 16px;
+}
+
+.terms-layout .site-footer {
+  flex: 0 0 76px;
+}
+
+@media (max-width: 1279px) {
+  .terms-layout {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+/* --------------------------------- FOOTER ------------------------------------ */

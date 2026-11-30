@@ -321,24 +321,24 @@ function validDeviceType(value) {
 }
 
 // The popup only closes after the server accepts the password.
-let signingIn = false;
-document.getElementById('passwordForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  if (signingIn) return;
-  signingIn = true;
-  const password = document.getElementById('password');
-  password.disabled = true;
-  try {
-    await request('/auth/login', json('POST', { password: password.value }));
-    password.value = '';
-    document.getElementById('passwordOverlay').style.display = 'none';
-    try { await loadOrders(); } catch (error) { report(new Error(`Signed in, but could not load repairs. Reload to try again. ${error.message}`)); }
-  } catch (error) {
-    password.value = '';
-    report(error);
-  } finally { password.disabled = false; signingIn = false; password.focus(); }
-});
-const partStatuses = ['Needed', 'Ordered', 'Received', 'Installed'];
+// let signingIn = false;
+// document.getElementById('passwordForm').addEventListener('submit', async event => {
+//   event.preventDefault();
+//   if (signingIn) return;
+//   signingIn = true;
+//   const password = document.getElementById('password');
+//   password.disabled = true;
+//   try {
+//     await request('/auth/login', json('POST', { password: password.value }));
+//     password.value = '';
+//     document.getElementById('passwordOverlay').style.display = 'none';
+//     try { await loadOrders(); } catch (error) { report(new Error(`Signed in, but could not load repairs. Reload to try again. ${error.message}`)); }
+//   } catch (error) {
+//     password.value = '';
+//     report(error);
+//   } finally { password.disabled = false; signingIn = false; password.focus(); }
+// });
+// const partStatuses = ['Needed', 'Ordered', 'Received', 'Installed'];
 
 // Edit history: list the changes recorded for this repair.
 function renderHistory(history) {
@@ -470,3 +470,185 @@ request('/auth/session').then(async session => {
     await loadOrders();
   }
 }).catch(report);
+
+// ---------------------------------FAQ PAGE (Problem for later) ------------------------------------ //
+// const policiesLink = document.querySelector(".navigation-policies");
+// const homeLink = document.querySelector(".navigation-home");
+
+// const policiesPage = document.getElementById("policies");
+// const workspaceTitle = document.getElementById("workspace-title");
+// const workColumns = document.querySelector(".work-columns");
+
+// policiesLink.addEventListener("click", function (event) {
+//   event.preventDefault();
+
+//   policiesPage.hidden = false;
+//   workspaceTitle.hidden = true;
+//   workColumns.hidden = true;
+// });
+
+// homeLink.addEventListener("click", function (event) {
+//   event.preventDefault();
+
+//   policiesPage.hidden = true;
+//   workspaceTitle.hidden = false;
+//   workColumns.hidden = false;
+// });
+// ---------------------------------FAQ PAGE (Problem for later) ------------------------------------ //
+
+// ---------------------------- TERMS OF SERVICE ---------------------------------
+const mainPage = document.querySelector(".workspace");
+const termsPage = document.querySelector("#terms-page");
+
+const termsLink = document.querySelector("#terms-footer-link");
+const homeLink = document.querySelector("#terms-home-link");
+
+const termsArticle = document.querySelector("#terms-article");
+const termsContent = document.querySelector(".terms-content");
+const termsSearchForm = document.querySelector("#terms-search-form");
+const termsSearch = document.querySelector("#terms-search");
+const termsSearchStatus = document.querySelector(".terms-search-status");
+
+function showTerms() {
+  mainPage.hidden = true;
+  termsPage.hidden = false;
+
+  history.pushState({ page: "terms" }, "", "#terms");
+
+  window.scrollTo(0, 0);
+}
+
+function showWorkspace() {
+  termsPage.hidden = true;
+  mainPage.hidden = false;
+
+  history.pushState({ page: "workspace" }, "", "#home");
+
+  window.scrollTo(0, 0);
+}
+
+termsLink?.addEventListener("click", (event) => {
+  event.preventDefault();
+  showTerms();
+});
+
+homeLink?.addEventListener("click", (event) => {
+  event.preventDefault();
+  showWorkspace();
+});
+
+function updatePage() {
+  const showTermsPage = window.location.hash === "#terms";
+
+  mainPage.hidden = showTermsPage;
+  termsPage.hidden = !showTermsPage;
+
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("popstate", updatePage);
+
+updatePage();
+
+async function loadTerms() {
+  try {
+    const response = await fetch("./terms-source.txt");
+
+    if (!response.ok) {
+      throw new Error(`Unable to load terms: ${response.status}`);
+    }
+
+    const source = await response.text();
+
+    if (!source.trim()) {
+      throw new Error("Terms file is empty");
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    const blocks = source.trim().split(/\n\s*\n/);
+
+    blocks.forEach((block) => {
+      const lines = block.trim().split(/\r?\n/);
+
+      const section = document.createElement("section");
+
+      lines.forEach((line, index) => {
+        const text = line.trim();
+
+        if (!text) return;
+
+        const isHeading =
+          index === 0 &&
+          (text.toUpperCase() === text ||
+            /^SECTION \d+/i.test(text) ||
+            text.toLowerCase() === "terms of service");
+
+        if (isHeading) {
+          const heading = document.createElement(
+            text.toLowerCase() === "terms of service" ? "h1" : "h2"
+          );
+
+          heading.textContent = text;
+          section.appendChild(heading);
+        } else {
+          const paragraph = document.createElement("p");
+
+          paragraph.textContent = text;
+          section.appendChild(paragraph);
+        }
+      });
+
+      fragment.appendChild(section);
+    });
+
+    termsArticle.replaceChildren(fragment);
+
+  } catch (error) {
+    console.error("Terms loading error:", error);
+
+    termsArticle.textContent =
+      "The terms could not be loaded. Please refresh the page and try again.";
+  }
+}
+
+loadTerms();
+
+termsSearchForm?.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const query = termsSearch.value.trim().toLowerCase();
+
+  if (!query) {
+    termsSearchStatus.hidden = true;
+
+    termsContent.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+
+    return;
+  }
+
+  const elements = Array.from(
+    termsArticle.querySelectorAll("h1, h2, p")
+  );
+
+  const match = elements.find((element) =>
+    element.textContent.toLowerCase().includes(query)
+  );
+
+  termsSearchStatus.hidden = false;
+
+  termsSearchStatus.textContent = match
+    ? "First matching section shown below."
+    : "No matching terms found.";
+
+  if (match) {
+    match.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+});
+// ---------------------------- TERMS OF SERVICE ---------------------------------
