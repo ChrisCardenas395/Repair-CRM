@@ -64,16 +64,16 @@
               <fieldset class="form_section">
                 <legend><h3>Customer</h3></legend>
                 <label for="first_name">First Name</label>
-                <input type="first_name" id="first_name" required />
+                <input type="text" id="first_name" required />
 
                 <label for="last_name">Last Name</label>
-                <input type="last_name" id="last_name" required />
+                <input type="text" id="last_name" required />
 
                 <label for="email">Email</label>
                 <input type="email" id="email" required />
 
                 <label for="phone">Phone (Include Area code)</label>
-                <input type="phone" id="phone" required />
+                <input type="tel" id="phone" required />
               </fieldset>
 
               <fieldset class="form_section">
@@ -117,27 +117,28 @@
           <div class="sections-row">
             <fieldset class="form_section">
               <legend><h3>Customer</h3></legend>
-              <p><strong>Name:</strong> <span id="detailName"></span></p>
-              <p><strong>Email:</strong> <span id="detailEmail"></span></p>
-              <p><strong>Phone:</strong> <span id="detailPhone"></span></p>
+              <p><strong>First Name:</strong> <span id="detailFirstName" data-field="firstName"></span></p>
+              <p><strong>Last Name:</strong> <span id="detailLastName" data-field="lastName"></span></p>
+              <p><strong>Email:</strong> <span id="detailEmail" data-field="email"></span></p>
+              <p><strong>Phone:</strong> <span id="detailPhone" data-field="phone"></span></p>
             </fieldset>
 
             <fieldset class="form_section">
               <legend><h3>Device</h3></legend>
               <p>
                 <strong>Device Type:</strong>
-                <span id="detailDeviceType"></span>
+                <span id="detailDeviceType" data-field="deviceType"></span>
               </p>
-              <p><strong>Brand:</strong> <span id="detailBrand"></span></p>
-              <p><strong>Model:</strong> <span id="detailModel"></span></p>
+              <p><strong>Brand:</strong> <span id="detailBrand" data-field="brand"></span></p>
+              <p><strong>Model:</strong> <span id="detailModel" data-field="model"></span></p>
               <p>
-                <strong>Device ID:</strong> <span id="detailDeviceID"></span>
-              </p>
-              <p>
-                <strong>Serial Number:</strong> <span id="detailSerial"></span>
+                <strong>Device ID:</strong> <span id="detailDeviceID" data-field="deviceID"></span>
               </p>
               <p>
-                <strong>Complaint:</strong> <span id="detailComplaint"></span>
+                <strong>Serial Number:</strong> <span id="detailSerial" data-field="serialNumber"></span>
+              </p>
+              <p>
+                <strong>Complaint:</strong> <span id="detailComplaint" data-field="complaint"></span>
               </p>
             </fieldset>
           </div>
@@ -158,11 +159,12 @@
             <div>
               <label><strong>Photos:</strong></label>
               <input type="file" id="detail-photo-input" accept="image/*" multiple />
-              <div id="detail-photo-preview" style="display: flex; flex-wrap: gap: 3px; 10px; margin-top: 10px;"></div>
+              <div id="detail-photo-preview" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
             </div>
           </fieldset>
 
           <div class="form_actions">
+            <button type="button" id="editDetailsBtn" onclick="toggleEditDetails()">Edit</button>
             <button type="button" onclick="closeDetails()">Close</button>
           </div>
         </div>
@@ -253,6 +255,7 @@
           <div class="content">
             <h2>Received from Customer</h2>
             <div class="work-divider" aria-hidden="true"></div>
+          </div>
         </article>
         <!-- -------- RECEIVED FROM CUSTOMER -------- -->
 
@@ -287,7 +290,6 @@
           <div class="content">
             <h2>Waiting for Parts</h2>
             <div class="work-divider" aria-hidden="true"></div>
-            </article>
           </div>
         </article>
         <!-- -------------- WAITING FOR PARTS -------------- -->
@@ -306,9 +308,6 @@
           <div class="content">
             <h2>In Progress</h2>
             <div class="work-divider" aria-hidden="true"></div>
-
-            
-            </article>
           </div>
         </article>
         <!-- ---------------- IN PROGRESS ---------------- -->
@@ -327,8 +326,6 @@
           <div class="content">
             <h2>Done</h2>
             <div class="work-divider" aria-hidden="true"></div>
-
-            </article>
           </div>
         </article>
         <!-- -------------------- DONE -------------------- -->
