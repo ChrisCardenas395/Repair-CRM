@@ -54,123 +54,6 @@
           Create&nbsp;&nbsp;New Order
         </button>
       </aside>
-      
-      <!-- Repair Order Form Pop Up Overlay -->
-      <div id="popupOverlay" class="overlay">
-        <div class="popup-box">
-          <h2>Repair Order Form</h2>
-          <form id="repairOrderForm">
-            <div class="sections-row">
-              <fieldset class="form_section">
-                <legend><h3>Customer</h3></legend>
-                <label for="first_name">First Name</label>
-                <input type="text" id="first_name" required />
-
-                <label for="last_name">Last Name</label>
-                <input type="text" id="last_name" required />
-
-                <label for="email">Email</label>
-                <input type="email" id="email" required />
-
-                <label for="phone">Phone (Include Area code)</label>
-                <input type="tel" id="phone" required />
-              </fieldset>
-
-              <fieldset class="form_section">
-                <legend><h3>Device</h3></legend>
-                <label for="deviceType">Device Type</label>
-                <input type="text" id="deviceType" required />
-
-                <label for="brand">Brand</label>
-                <input type="text" id="brand" required />
-
-                <label for="deviceID">Device ID</label>
-                <input type="text" id="deviceID" required />
-
-                <label for="model">Device Model</label>
-                <input type="text" id="model" required />
-
-                <label for="serialNumber">Serial Number</label>
-                <input type="text" id="serialNumber" required />
-
-                <label for="complaint">Customer Complaint</label>
-                <input type="text" id="complaint" required />
-              </fieldset>
-            </div>
-
-            <div class="form_actions">
-              <button type="submit">Create</button>
-              <button type="button" onclick="closeForm()">Cancel</button>
-            </div>
-          </form>
-        </div>
-      </div>
-      <!-- Repair Order Form Pop Up Overlay -->
-
-      <!-- Repair Order Card Detail Display -->
-      <div id="detailsOverlay" class="overlay">
-        <div class="popup-box">
-          <h2 id="detailHeader">Order Details</h2>
-          <h3 id="detailSubHeader">Order Number</h3>
-          <h3 id="detailPLink">Personalized Link</h3>
-
-          <div class="sections-row">
-            <fieldset class="form_section">
-              <legend><h3>Customer</h3></legend>
-              <p><strong>First Name:</strong> <span id="detailFirstName" data-field="firstName"></span></p>
-              <p><strong>Last Name:</strong> <span id="detailLastName" data-field="lastName"></span></p>
-              <p><strong>Email:</strong> <span id="detailEmail" data-field="email"></span></p>
-              <p><strong>Phone:</strong> <span id="detailPhone" data-field="phone"></span></p>
-            </fieldset>
-
-            <fieldset class="form_section">
-              <legend><h3>Device</h3></legend>
-              <p>
-                <strong>Device Type:</strong>
-                <span id="detailDeviceType" data-field="deviceType"></span>
-              </p>
-              <p><strong>Brand:</strong> <span id="detailBrand" data-field="brand"></span></p>
-              <p><strong>Model:</strong> <span id="detailModel" data-field="model"></span></p>
-              <p>
-                <strong>Device ID:</strong> <span id="detailDeviceID" data-field="deviceID"></span>
-              </p>
-              <p>
-                <strong>Serial Number:</strong> <span id="detailSerial" data-field="serialNumber"></span>
-              </p>
-              <p>
-                <strong>Complaint:</strong> <span id="detailComplaint" data-field="complaint"></span>
-              </p>
-            </fieldset>
-          </div>
-
-          <!-- Kevin's Photo Uploader/Note's Mock Up added to the details pop up-->
-          <fieldset class="form-section" style="margin-bottom: 16px;">
-            <legend><h3>Progress & Media</h3></legend>
-            <div style="margin-bottom: 12px;">
-              <label for="detail-date-picker"><strong>Date Updated:</strong></label>
-              <input type="date" id="detail-date-picker" />
-            </div>
-
-            <div style="margin-bottom: 12px;">
-              <label><strong>Notes:</strong></label>
-              <div class="note-box" id="detailNoteBox" contenteditable="true" style="border: 1px solid #ccc; padding: 8px; min-height: 40px; border-radius: 4px;"></div>
-            </div>
-
-            <div>
-              <label><strong>Photos:</strong></label>
-              <input type="file" id="detail-photo-input" accept="image/*" multiple />
-              <div id="detail-photo-preview" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
-            </div>
-          </fieldset>
-
-          <div class="form_actions">
-            <button type="button" id="editDetailsBtn" onclick="toggleEditDetails()">Edit</button>
-            <button type="button" onclick="closeDetails()">Close</button>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Repair Order Card Detail Display -->
 
       <header class="site-header">
         <div class="active-navigation-background" aria-hidden="true"></div>
@@ -387,6 +270,125 @@
 
       <div id="policies" class="visually-hidden" aria-hidden="true"></div>
     </main>
+
+    <!-- Repair Order Form Pop Up Overlay -->
+    <div id="popupOverlay" class="overlay">
+      <div class="popup-box">
+        <h2>Repair Order Form</h2>
+        <form id="repairOrderForm">
+          <div class="sections-row">
+            <fieldset class="form_section">
+              <legend><h3>Customer</h3></legend>
+              <label for="first_name">First Name</label>
+              <input type="text" id="first_name" required />
+
+              <label for="last_name">Last Name</label>
+              <input type="text" id="last_name" required />
+
+              <label for="email">Email</label>
+              <input type="email" id="email" required />
+
+              <label for="phone">Phone (Include Area code)</label>
+              <input type="tel" id="phone" required />
+            </fieldset>
+
+            <fieldset class="form_section">
+              <legend><h3>Device</h3></legend>
+              <label for="deviceType">Device Type</label>
+              <input type="text" id="deviceType" required />
+
+              <label for="brand">Brand</label>
+              <input type="text" id="brand" required />
+
+              <label for="deviceID">Device ID</label>
+              <input type="text" id="deviceID" required />
+
+              <label for="model">Device Model</label>
+              <input type="text" id="model" required />
+
+              <label for="serialNumber">Serial Number</label>
+              <input type="text" id="serialNumber" required />
+
+              <label for="complaint">Customer Complaint</label>
+              <input type="text" id="complaint" required />
+            </fieldset>
+          </div>
+
+          <div class="form_actions form_actions_right">
+            <button type="submit">Create</button>
+            <button type="button" onclick="closeForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Repair Order Form Pop Up Overlay -->
+
+    <!-- Repair Order Card Detail Display -->
+    <div id="detailsOverlay" class="overlay">
+      <div class="popup-box">
+        <h2 id="detailHeader">Order Details</h2>
+        <h3 id="detailSubHeader">Order Number</h3>
+        <h3 id="detailPLink">Personalized Link</h3>
+
+        <div class="sections-row">
+          <fieldset class="form_section">
+            <legend><h3>Customer</h3></legend>
+            <p><strong>First Name:</strong> <span id="detailFirstName" data-field="firstName"></span></p>
+            <p><strong>Last Name:</strong> <span id="detailLastName" data-field="lastName"></span></p>
+            <p><strong>Email:</strong> <span id="detailEmail" data-field="email"></span></p>
+            <p><strong>Phone:</strong> <span id="detailPhone" data-field="phone"></span></p>
+          </fieldset>
+
+          <fieldset class="form_section">
+            <legend><h3>Device</h3></legend>
+            <p>
+              <strong>Device Type:</strong>
+              <span id="detailDeviceType" data-field="deviceType"></span>
+            </p>
+            <p><strong>Brand:</strong> <span id="detailBrand" data-field="brand"></span></p>
+            <p><strong>Model:</strong> <span id="detailModel" data-field="model"></span></p>
+            <p>
+              <strong>Device ID:</strong> <span id="detailDeviceID" data-field="deviceID"></span>
+            </p>
+            <p>
+              <strong>Serial Number:</strong> <span id="detailSerial" data-field="serialNumber"></span>
+            </p>
+            <p>
+              <strong>Complaint:</strong> <span id="detailComplaint" data-field="complaint"></span>
+            </p>
+          </fieldset>
+        </div>
+
+        <!-- Kevin's Photo Uploader/Note's Mock Up added to the details pop up-->
+        <fieldset class="form-section" style="margin-bottom: 16px;">
+          <legend><h3>Progress & Media</h3></legend>
+          <div style="margin-bottom: 12px;">
+            <label for="detail-date-picker"><strong>Date Updated:</strong></label>
+            <input type="date" id="detail-date-picker" />
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label><strong>Notes:</strong></label>
+            <div class="note-box" id="detailNoteBox" contenteditable="true" style="border: 1px solid #ccc; padding: 8px; min-height: 40px; border-radius: 4px;"></div>
+          </div>
+
+          <div>
+            <label><strong>Photos:</strong></label>
+            <input type="file" id="detail-photo-input" accept="image/*" multiple />
+            <div id="detail-photo-preview" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
+          </div>
+        </fieldset>
+
+        <div class="form_actions">
+          <button type="button" id="deleteDetailsBtn" onclick="deleteActiveOrder()">Delete</button>
+          <div class="form_actions_right">
+            <button type="button" id="editDetailsBtn" onclick="toggleEditDetails()">Edit</button>
+            <button type="button" onclick="closeDetails()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Repair Order Card Detail Display -->
 
     <script src="./app.js"></script>
   </body>
