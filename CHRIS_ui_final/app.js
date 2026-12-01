@@ -12,7 +12,7 @@ function updateSearchResults(query) {
   const isMatch = !normalizedQuery || searchableText.includes(normalizedQuery);
 
   customerRequest.hidden = !isMatch;
-  emptyState.hidden = isMatch;
+  if (emptyState) emptyState.hidden = isMatch;
 
   console.log("__ANIMA_DBG__ Search state updated", {
     query: normalizedQuery,
@@ -34,8 +34,10 @@ searchInput.addEventListener("input", () => {
 
 closeRequestButton.addEventListener("click", () => {
   customerRequest.hidden = true;
-  emptyState.textContent = "No customer requests available.";
-  emptyState.hidden = false;
+  if (emptyState) {
+    emptyState.textContent = "No customer requests available.";
+    emptyState.hidden = false;
+  }
   console.log("__ANIMA_DBG__ Customer request closed");
 });
 
@@ -110,43 +112,127 @@ input.addEventListener('change', function() {
     }
   });
 });
-  // ----------------------------PHOTO----------------------------- */
+// ----------------------------PHOTO----------------------------- */
 
-  // --------------------------POP UP MENU------------------------- */
-  document.getElementById("date-picker").valueAsDate = new Date();
+// --------------------------POP UP MENU------------------------- */
+document.getElementById("date-picker").valueAsDate = new Date();
 
-  // Create Order & Order Details Pop up Menu
+// Track active order data and card element for inline editing
+let activeOrderData = null;
+let activeOrderCard = null;
+let isEditingDetails = false;
+
+// Create Order & Order Details Pop up Menu
 function openForm() {
-    document.getElementById("popupOverlay").style.display = "flex";
-  }
+  document.getElementById("popupOverlay").style.display = "flex";
+}
+
 function closeForm() {
   document.getElementById("popupOverlay").style.display = "none";
-  }
+}
+
 function closeDetails() {
-  document.getElementById("detailsOverlay").style.display = "none";
+  if (isEditingDetails && activeOrderData) {
+    renderDetailsReadOnly(activeOrderData);
   }
-function showOrderDetails(orderData) {
+  document.getElementById("detailsOverlay").style.display = "none";
+}
+
+function renderDetailsReadOnly(orderData) {
+  isEditingDetails = false;
+
+  const editBtn = document.getElementById("editDetailsBtn");
+  if (editBtn) {
+    editBtn.textContent = "Edit";
+    editBtn.classList.remove("is-saving");
+  }
+
   document.getElementById("detailHeader").textContent = `${orderData.deviceType} for ${orderData.firstName}`;
   document.getElementById("detailSubHeader").textContent = `Order #${orderData.deviceID}`;
   document.getElementById("detailPLink").textContent = `Personalized Link: `;
-  document.getElementById("detailName").textContent = `${orderData.firstName} ${orderData.lastName}`;
-  document.getElementById("detailEmail").textContent = orderData.email;
-  document.getElementById("detailPhone").textContent = orderData.phone;
-  document.getElementById("detailDeviceType").textContent = orderData.deviceType;
-  document.getElementById("detailBrand").textContent = orderData.brand;
-  document.getElementById("detailModel").textContent = orderData.model;
-  document.getElementById("detailDeviceID").textContent = orderData.deviceID;
-  document.getElementById("detailSerial").textContent = orderData.serialNumber;
-  document.getElementById("detailComplaint").textContent = orderData.complaint;
 
+  const fieldMap = {
+    detailFirstName: orderData.firstName,
+    detailLastName: orderData.lastName,
+    detailEmail: orderData.email,
+    detailPhone: orderData.phone,
+    detailDeviceType: orderData.deviceType,
+    detailBrand: orderData.brand,
+    detailModel: orderData.model,
+    detailDeviceID: orderData.deviceID,
+    detailSerial: orderData.serialNumber,
+    detailComplaint: orderData.complaint,
+  };
+
+  Object.entries(fieldMap).forEach(([id, value]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  });
+}
+
+function showOrderDetails(orderData, cardElement) {
+  activeOrderData = orderData;
+  activeOrderCard = cardElement;
+  renderDetailsReadOnly(orderData);
   document.getElementById("detailsOverlay").style.display = "flex";
+}
+
+function toggleEditDetails() {
+  if (!activeOrderData) return;
+
+  const editBtn = document.getElementById("editDetailsBtn");
+  const fieldSpans = document.querySelectorAll("#detailsOverlay [data-field]");
+
+  // First click: turn read-only spans into editable inputs
+  if (!isEditingDetails) {
+    isEditingDetails = true;
+    editBtn.textContent = "Save";
+    editBtn.classList.add("is-saving");
+
+    fieldSpans.forEach((span) => {
+      const key = span.dataset.field;
+      const input = document.createElement("input");
+      input.type = key === "email" ? "email" : "text";
+      input.className = "inline-edit-input";
+      input.value = activeOrderData[key] || "";
+      input.required = true;
+
+      span.textContent = "";
+      span.appendChild(input);
+    });
+
+    const firstInput = document.querySelector("#detailsOverlay .inline-edit-input");
+    if (firstInput) firstInput.focus();
+    return;
   }
+
+  // Second click: validate inputs, save changes, and return to read-only view
+  const inputs = document.querySelectorAll("#detailsOverlay .inline-edit-input");
+  for (const input of inputs) {
+    if (!input.reportValidity()) return;
+  }
+
+  fieldSpans.forEach((span) => {
+    const key = span.dataset.field;
+    const input = span.querySelector("input");
+    if (input) {
+      activeOrderData[key] = input.value.trim();
+    }
+  });
+
+  // Update the card label on the board
+  if (activeOrderCard) {
+    activeOrderCard.innerHTML = `<strong>${activeOrderData.deviceType}</strong><br>`;
+  }
+
+  renderDetailsReadOnly(activeOrderData);
+}
 
 //Prevent the form from refreshing the page
 document.getElementById("repairOrderForm").addEventListener("submit", function (event) {
   event.preventDefault();
 
-const orderData = {
+  const orderData = {
     firstName: document.getElementById("first_name").value.trim(),
     lastName: document.getElementById("last_name").value.trim(),
     email: document.getElementById("email").value.trim(),
@@ -159,15 +245,6 @@ const orderData = {
     complaint: document.getElementById("complaint").value.trim(),
   };
 
-  // Grab values from the form inputs
-  const firstName = document.getElementById("first_name").value.trim();
-  const lastName = document.getElementById("last_name").value.trim();
-  const brand = document.getElementById("brand").value.trim();
-  const model = document.getElementById("model").value.trim();
-  const deviceType = document.getElementById("deviceType").value.trim();
-  const deviceID = document.getElementById("deviceID").value.trim();
-  const complaint = document.getElementById("complaint").value.trim();
-
   // Create the new order card element
   const newCard = document.createElement("button");
   newCard.type = "button";
@@ -177,18 +254,18 @@ const orderData = {
 
   // Order Cards display name
   newCard.innerHTML = `
-    <strong>${deviceType}</strong><br>
+    <strong>${orderData.deviceType}</strong><br>
   `;
 
   // Set up the drag start event
-newCard.addEventListener("dragstart", function (event) {
-  event.dataTransfer.setData("text/plain", event.target.id);
-  event.target.style.opacity = "0.4";
-});
+  newCard.addEventListener("dragstart", function (event) {
+    event.dataTransfer.setData("text/plain", event.target.id);
+    event.target.style.opacity = "0.4";
+  });
 
-newCard.addEventListener("dragend", function (event) {
-  event.target.style.opacity = "1";
-});
+  newCard.addEventListener("dragend", function (event) {
+    event.target.style.opacity = "1";
+  });
 
   //Display full details when clicked
   newCard.addEventListener("click", function () {
@@ -199,7 +276,7 @@ newCard.addEventListener("dragend", function (event) {
     newCard.classList.add("active");
 
     // Populate and open the details pop-up
-    showOrderDetails(orderData);
+    showOrderDetails(orderData, newCard);
   });
 
   // Insert the new card directly above the "Create New Order" button
@@ -208,10 +285,10 @@ newCard.addEventListener("dragend", function (event) {
   const createBtn = document.querySelector(".create-order");
   sidebar.insertBefore(newCard, createBtn);
 
-   // Clear the form fields and close the pop-up
+  // Clear the form fields and close the pop-up
   event.target.reset();
   closeForm();
-})
+});
 // Create Order & Order Details Pop up Menu End
 // --------------------------POP UP MENU------------------------- */
 
