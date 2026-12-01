@@ -47,7 +47,6 @@ button {
   margin: 0 auto;
   overflow: hidden;
   background: #fff;
-
 }
 
 .orders-sidebar {
@@ -119,17 +118,18 @@ button {
 }
 
 /* Pop up order creation form (Hidden by Default) */
-  .overlay {
-    display: none; 
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    justify-content: center;
-    align-items: center;
-    z-index: 9999; /* allows pop up to sit above all other page elements */
-  }
-  .popup-box {
+.overlay {
+  display: none; 
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* allows pop up to sit above all other page elements */
+}
+
+.popup-box {
   background: #fff;
   padding: 24px;
   border-radius: 8px;
@@ -139,18 +139,22 @@ button {
   overflow-y: auto;
   box-sizing: border-box;
 }
-  .popup-box input {
-    width: 100%;
-    margin-bottom: 10px;
-    padding: 8px;
-    box-sizing: border-box;
-  }
-  .sections-row {
+
+.popup-box input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.sections-row {
   display: flex;       /* Places child fieldsets side-by-side */
   gap: 20px;           /* Adds space between the two columns */
   margin-bottom: 16px;
 }
-.form-section {
+
+.form-section,
+.form_section {
   flex: 1;             /* Makes each section take up equal width */
   min-width: 0;        /* Prevents inputs from breaking out of flex columns */
   border: 1px solid #ddd;
@@ -158,15 +162,47 @@ button {
   padding: 14px;
   margin: 0;           /* Removes default bottom margin so columns align */
 }
-.form-section h3 {
+
+.form-section h3,
+.form_section h3 {
   margin: 0;
   font-size: 1rem;
 }
 
-.form-actions {
+.form-actions,
+.form_actions {
   display: flex;
   justify-content: flex-end; /* Aligns buttons neatly to the bottom right */
   gap: 10px;
+}
+
+.form_actions button {
+  padding: 10px 20px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  color: #111;
+  font-weight: 600;
+}
+
+#editDetailsBtn {
+  background: #5b80dd;
+  color: #fff;
+  transition: background-color 0.15s ease;
+}
+
+#editDetailsBtn.is-saving {
+  background: #00c8b3;
+}
+
+/* Inline inputs injected when Edit mode is active */
+#detailsOverlay .inline-edit-input {
+  width: 100%;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  padding: 6px 8px;
+  border: 2px solid #5b80dd;
+  border-radius: 4px;
+  font-size: 14px;
 }
 /* Pop up order creation form (Hidden by Default) */
 
@@ -383,21 +419,21 @@ button {
 }
 
 #date-picker {
-    padding: 1px 12px;
-    margin-left: 8px;
-    border: 1px solid #ffffff;
-    font-size: 14px;
-    color: #000000;
-    background-color: #fff;
+  padding: 1px 12px;
+  margin-left: 8px;
+  border: 1px solid #ffffff;
+  font-size: 14px;
+  color: #000000;
+  background-color: #fff;
 }
 
 #photo-input::file-selector-button {
-    padding: 8px 12px;
-    margin-left: 3px;
-    border: 1px solid #ffffff;
-    font-size: 14px;
-    color: #000000;
-    background-color: #fff;
+  padding: 8px 12px;
+  margin-left: 3px;
+  border: 1px solid #ffffff;
+  font-size: 14px;
+  color: #000000;
+  background-color: #fff;
 }
 
 .work-columns {
@@ -582,7 +618,7 @@ button {
   width: 100%;
 }
 
-  .work-column.expanded .content {
+.work-column.expanded .content {
   display: block;
 }
 /* --------------------------COLLAPSE----------------------------- */
