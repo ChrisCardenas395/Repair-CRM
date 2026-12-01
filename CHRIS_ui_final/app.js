@@ -117,7 +117,7 @@ input.addEventListener('change', function() {
 // --------------------------POP UP MENU------------------------- */
 document.getElementById("date-picker").valueAsDate = new Date();
 
-// Track active order data and card element for inline editing
+// Track active order data and card element for inline editing & deletion
 let activeOrderData = null;
 let activeOrderCard = null;
 let isEditingDetails = false;
@@ -132,6 +132,7 @@ function closeForm() {
 }
 
 function closeDetails() {
+  // Reset back to read-only spans if closed while editing
   if (isEditingDetails && activeOrderData) {
     renderDetailsReadOnly(activeOrderData);
   }
@@ -226,6 +227,24 @@ function toggleEditDetails() {
   }
 
   renderDetailsReadOnly(activeOrderData);
+}
+
+function deleteActiveOrder() {
+  if (!activeOrderCard) return;
+
+  const confirmDelete = confirm(
+    `Are you sure you want to delete Order #${activeOrderData.deviceID} (${activeOrderData.deviceType})?`
+  );
+  if (!confirmDelete) return;
+
+  // Remove the card from whichever column or sidebar it currently sits in
+  activeOrderCard.remove();
+
+  // Clear active references and close the modal
+  activeOrderData = null;
+  activeOrderCard = null;
+  isEditingDetails = false;
+  document.getElementById("detailsOverlay").style.display = "none";
 }
 
 //Prevent the form from refreshing the page
