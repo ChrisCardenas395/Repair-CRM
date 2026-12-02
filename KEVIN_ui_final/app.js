@@ -154,6 +154,14 @@ function showOrderDetails(repair) {
     detailDeviceID: repair.model_number, detailSerial: repair.serial_number, detailComplaint: repair.customer_comments,
   };
   for (const [id, value] of Object.entries(fields)) document.getElementById(id).textContent = value || '';
+  const linkSpot = document.getElementById('detailPLink');
+  linkSpot.textContent = 'Personalized Link: ';
+  const link = document.createElement('a');
+  link.href = `/track/${repair.link_token}`;
+  link.target = '_blank';
+  link.textContent = `${location.origin}/track/${repair.link_token}`;
+  link.style.wordBreak = 'break-all';
+  linkSpot.appendChild(link);
   document.getElementById('diagnosis').value = repair.diagnosis || '';
   document.getElementById('part-form').reset();
   document.getElementById('details-save-message').textContent = '';
