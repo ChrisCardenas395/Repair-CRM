@@ -120,9 +120,10 @@
             </div>
 
             <div class="form_actions">
-              <button type="submit">Create</button>
-              <button type="button" onclick="closeForm()">Cancel</button>
-            </div>
+          <button type="button" id="deleteDetailsBtn" onclick="deleteActiveOrder()">Delete</button>
+          <div class="form_actions_right">
+            <button type="button" id="editDetailsBtn" onclick="toggleEditDetails()">Edit</button>
+            <button type="button" onclick="closeDetails()">Close</button>
           </form>
         </div>
       </div>
