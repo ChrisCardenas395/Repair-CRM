@@ -1,3 +1,10 @@
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+
+const assetBase = "https://c.animaapp.com/umrpsBwJyrlynsBQgoSigQ/img";
+
+const termsText = `Terms of service
+
 OVERVIEW
 Welcome to Retro Byte Meister! The terms "we", "us" and "our" refer to Retro Byte Meister. Retro Byte Meister operates this store and website, including all related information, content, features, tools, products and services in order to provide you, the customer, with a curated shopping experience (the "Services"). Retro Byte Meister is powered by Shopify, which enables us to provide the Services to you.
 The below terms and conditions, together with any policies referenced herein (these "Terms of Service" or "Terms") describe your rights and responsibilities when you use the Services.
@@ -111,3 +118,140 @@ retrobytemeister@gmail.com
 [INSERT BUSINESS PHONE NUMBER]
 [INSERT BUSINESS REGISTRATION NUMBER]
 [INSERT VAT NUMBER]`;
+
+const navigationItems = [
+  {
+    label: "Home",
+    image: `${assetBase}/home.svg`,
+    className: "top-[22px] left-[85px]",
+  },
+  {
+    label: "Polices",
+    image: `${assetBase}/file-text.svg`,
+    className: "top-[21px] left-[294px]",
+  },
+];
+
+const socialItems = [
+  {
+    label: "Facebook",
+    image: `${assetBase}/facebook.svg`,
+    className: "top-[783px] left-[1066px]",
+  },
+  {
+    label: "Instagram",
+    image: `${assetBase}/instagram.svg`,
+    className: "top-[786px] left-[1134px]",
+  },
+  {
+    label: "Youtube",
+    image: `${assetBase}/youtube.svg`,
+    className: "top-[786px] left-[1202px]",
+  },
+];
+
+export const MacbookAir = (): JSX.Element => {
+  return (
+    <div className="relative min-h-[832px] min-w-[1280px] overflow-hidden bg-white text-black">
+      <header className="relative h-[160px] w-full">
+        <div className="absolute inset-x-0 top-px h-[145px] bg-[#767676]" />
+        <nav aria-label="Primary navigation">
+          {navigationItems.map((item) => (
+            <Button
+              key={item.label}
+              variant="ghost"
+              className={`absolute h-auto w-20 p-0 hover:bg-transparent ${item.className}`}
+              aria-label={item.label}
+            >
+              <img
+                className="h-20 w-20"
+                src={item.image}
+                alt=""
+                aria-hidden="true"
+              />
+            </Button>
+          ))}
+
+          <span className="absolute left-[calc(50%_-_557px)] top-28 w-20 text-center [font-family:'Kantumruy_Pro',Helvetica] text-xl font-normal leading-normal">
+            Home
+          </span>
+          <span className="absolute left-[calc(50%_-_379px)] top-[111px] w-[142px] text-center [font-family:'Kantumruy_Pro',Helvetica] text-xl font-normal leading-normal">
+            Polices
+          </span>
+        </nav>
+        <form
+          className="absolute left-[922px] top-[46px] flex h-[53px] w-[340px] items-center gap-1 overflow-hidden rounded-[28px] bg-white"
+          role="search"
+        >
+          <div className="flex min-w-0 flex-1 items-center p-1">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center">
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full">
+                <img
+                  className="h-6 w-6"
+                  src={`${assetBase}/icon-1.svg`}
+                  alt=""
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+            <Input
+              className="-ml-4 h-full flex-1 border-0 px-5 font-m3-body-large text-base tracking-[0.5px] text-m3syslighton-surface-variant shadow-none focus-visible:ring-0"
+              defaultValue="Search"
+              aria-label="Search"
+            />
+            <Button
+              type="submit"
+              variant="ghost"
+              className="h-auto w-12 shrink-0 p-0 hover:bg-transparent"
+              aria-label="Submit search"
+            >
+              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full">
+                <img
+                  className="h-6 w-6"
+                  src={`${assetBase}/icon.svg`}
+                  alt=""
+                  aria-hidden="true"
+                />
+              </span>
+            </Button>
+          </div>
+        </form>
+        <img
+          className="absolute left-0 top-[142px] h-[18px] w-[1280px]"
+          src={`${assetBase}/line-2.svg`}
+          alt=""
+          aria-hidden="true"
+        />
+      </header>
+      <main className="absolute left-[47px] top-[163px] w-[1193px]">
+        <article className="whitespace-pre-wrap text-[29.1px] leading-normal tracking-[0]">
+          {termsText}
+        </article>
+      </main>
+      <footer className="absolute inset-x-0 bottom-0 h-16" aria-label="Footer">
+        <img
+          className="absolute left-[39px] top-0 h-1.5 w-[1203px]"
+          src={`${assetBase}/line-3.svg`}
+          alt=""
+          aria-hidden="true"
+        />
+        <p className="absolute left-[39px] top-[14px] w-[483px] text-center [font-family:'Kantumruy_Pro',Helvetica] text-xl font-normal leading-normal">
+          © 2026 Retro Byte Meister
+          <span className="mx-8">Terms of Service</span>
+        </p>
+        <nav aria-label="Social media">
+          {socialItems.map((item) => (
+            <Button
+              key={item.label}
+              variant="ghost"
+              className={`absolute h-auto w-10 p-0 hover:bg-transparent ${item.className}`}
+              aria-label={item.label}
+            >
+              <img className="h-10 w-10" src={item.image} alt={item.label} />
+            </Button>
+          ))}
+        </nav>
+      </footer>
+    </div>
+  );
+};

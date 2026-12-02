@@ -659,28 +659,6 @@ button {
   box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
-/* ---------------------------------FAQ PAGE (Problem for later) ------------------------------------ */
-/* .policies-page {
-  min-height: 100vh;
-  width: 100%;
-  padding: 40px;
-  box-sizing: border-box;
-  background-color: #fff;
-}
-
-.policies-page h1 {
-  position: absolute;
-  top: 166px;
-  left: 540px;
-  margin: 0;
-  font-family: "Gowun Batang", Georgia, serif;
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 58px;
-  white-space: nowrap;
-} */
-/* ---------------------------------FAQ PAGE (Problem for later) ------------------------------------ */
-
 /* --------------------------------- FOOTER ------------------------------------ */
 .site-footer {
   position: relative;

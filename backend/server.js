@@ -202,6 +202,11 @@ app.patch('/repairs/:id/status', async (req, res) => {
   }
 });
 
+app.use('/track/:token', (req, res, next) => {
+  if (!TRACK_TOKEN.test(req.params.token)) return next();
+  express.static(CUSTOMER_DIR, { index: false })(req, res, next);
+});
+
 app.use('/track', express.static(CUSTOMER_DIR, { index: false }));
 
 app.get('/track/:token', (req, res) => {
