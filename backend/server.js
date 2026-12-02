@@ -22,6 +22,7 @@ app.use(express.static(path.join(__dirname, '..', 'KEVIN_ui_final')));
 
 const TRACK_TOKEN = /^[a-f0-9]{64}$/;
 const PHOTO_DIR = path.join(__dirname, 'uploads', 'repair-photos');
+const CUSTOMER_DIR = path.join(__dirname, '..', 'customer_ui_final');
 
 app.get('/repairs', async (req, res) => {
   try {
@@ -199,6 +200,15 @@ app.patch('/repairs/:id/status', async (req, res) => {
   } finally {
     conn.release();
   }
+});
+
+app.use('/track', express.static(CUSTOMER_DIR, { index: false }));
+
+app.get('/track/:token', (req, res) => {
+  if (!TRACK_TOKEN.test(req.params.token)) {
+    return res.status(404).send('Repair not found');
+  }
+  res.sendFile('index.html', { root: CUSTOMER_DIR });
 });
 
 app.get('/track/:token/data', async (req, res) => {
