@@ -828,3 +828,16 @@ button {
 .site-footer {
   margin-top: 830px;
 }
+
+/* Let the page stretch to fill wider screens, and scroll down to the footer */
+.workspace {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+  display: flow-root;
+}
+
+/* Keep the top bar in front of the page when scrolling */
+.site-header {
+  z-index: 100;
+}
