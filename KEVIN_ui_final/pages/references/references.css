@@ -1,13 +1,38 @@
 .references-page .site-header {
-  z-index: 1;
-  box-shadow: 0 4px 6px #0002;
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 147px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  border-bottom: 4px solid #545454;
+  background: #767676;
+  z-index: 100;
 }
 
 .references-page .navigation-item {
-  top: 0;
-  width: 165px;
-  height: 143px;
+position: relative;
+  top: auto;
+  left: auto;
+  display: flex;
+  width: 142px;
+  height: 126px;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  color: #000;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+  text-decoration: none;
 }
 
 .references-page .navigation-home {
@@ -15,18 +40,21 @@
 }
 
 .references-page .navigation-policies {
-  left: 250px;
+  left: 142px;
 }
 
 .references-page .navigation-icon {
-  fill: none;
-  stroke: #222;
-  stroke-width: 3;
+  width: 80px;
+  height: 80px;
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .references-page .navigation-item span {
-  width: auto;
-  margin-top: 4px;
+  margin-top: 9px;
 }
 
 .references-page .search-form {
