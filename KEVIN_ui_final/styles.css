@@ -11,12 +11,17 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  min-width: 1280px;
+  min-height: 832px;
+  background: #fff;
+}
+
 body {
-  width: 100%;
+  min-width: 1280px;
+  min-height: 832px;
   margin: 0;
-  padding: 0;
-  overflow-x: hidden;
+  background: #fff;
 }
 
 button,
@@ -35,30 +40,27 @@ button {
 }
 
 .workspace {
-  position: relative;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
+  position: fixed;
+  width: 1280px;
+  min-width: 1280px;
   min-height: 832px;
-  margin: 0;
-  overflow: visible;
+  margin: 0 auto;
+  overflow: hidden;
   background: #fff;
 }
 
 .orders-sidebar {
   position: fixed;
-  top: 147px;
+  top: 146px;
   left: 0;
   width: 250px;
-  height: calc(100vh - 147px);
+  min-height: 100vh;
   border-right: 2px solid #4f4f4f;
   background: #767676;
-  z-index: 90;
-  overflow-y: auto;
-  overscroll-behavior: auto;
+  z-index: 10;
 }
 
-.order-card {
+/* .order-card {
   position: absolute;
   left: 48px;
   display: flex;
@@ -77,6 +79,28 @@ button {
   font-weight: 400;
   line-height: 1.25;
   text-align: center;
+} */
+
+.order-card {
+  width: 100%;
+  min-height: 70px;
+  margin-bottom: 12px;
+  padding: 12px;
+  background: #5b80dd;
+  box-shadow: 0 3px 5px #00000030;
+  color: #fff;
+  font-family: "Kantumruy Pro", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  border-radius: 4px;
+  cursor: grab;
+  user-select: none;
+}
+
+.order-card:active {
+  cursor: grabbing;
 }
 
 .create-order {
@@ -85,7 +109,6 @@ button {
   font-family: Inter, Arial, sans-serif;
 }
 
-/* -------------------------------------- POP UP ------------------------------------------ */
 .popup-box input,
 .popup-box textarea {
   width: 100%;
@@ -106,7 +129,8 @@ button {
   align-items: center;
   z-index: 9999 !important; /* allows pop up to sit above all other page elements */
 }
-  .popup-box {
+
+.popup-box {
   position: relative;
   z-index: 10000;
   background: #fff;
@@ -118,73 +142,22 @@ button {
   overflow-y: auto;
   box-sizing: border-box;
 }
-  .popup-box input {
-    width: 100%;
-    margin-bottom: 10px;
-    padding: 8px;
-    box-sizing: border-box;
-  }
-  .sections-row {
-  display: flex;       /* Places child fieldsets side-by-side */
-  gap: 20px;           /* Adds space between the two columns */
-  margin-bottom: 16px;
-}
-.form-section {
-  flex: 1;             /* Makes each section take up equal width */
-  min-width: 0;        /* Prevents inputs from breaking out of flex columns */
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 14px;
-  margin: 0;           /* Removes default bottom margin so columns align */
-}
-.form-section h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-/* Pop up order creation form (Hidden by Default) */
-/* -------------------------------------- POP UP ------------------------------------------ */
 
-/* ------------------------------------- PASSWORD ----------------------------------------- */
-.password-popup input,
-.password-popup textarea {
+.popup-box input {
   width: 100%;
   margin-bottom: 10px;
   padding: 8px;
   box-sizing: border-box;
 }
 
-  .pass-overlay {
-    display: flex; 
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgb(255, 255, 255);
-    justify-content: center;
-    align-items: center;
-    z-index: 9999; /* allows pop up to sit above all other page elements */
-  }
-  .password-popup {
-  background: #fff;
-  padding: 24px;
-  border-radius: 8px;
-  width: 720px;        /* Widened from 360px to fit two columns */
-  max-width: 95vw;     /* Prevents overflow on smaller screens */
-  max-height: 90vh;
-  overflow-y: auto;
-  box-sizing: border-box;
-}
-  .password-popup input {
-    width: 100%;
-    margin-bottom: 10px;
-    padding: 8px;
-    box-sizing: border-box;
-  }
-  .pass_row {
+.sections-row {
   display: flex;       /* Places child fieldsets side-by-side */
   gap: 20px;           /* Adds space between the two columns */
   margin-bottom: 16px;
 }
-.pass_section {
+
+.form-section,
+.form_section {
   flex: 1;             /* Makes each section take up equal width */
   min-width: 0;        /* Prevents inputs from breaking out of flex columns */
   border: 1px solid #ddd;
@@ -192,7 +165,9 @@ button {
   padding: 14px;
   margin: 0;           /* Removes default bottom margin so columns align */
 }
-.pass_section h3 {
+
+.form-section h3,
+.form_section h3 {
   margin: 0;
   font-size: 1rem;
 }
@@ -209,6 +184,14 @@ button {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.form_actions button {
+  padding: 10px 20px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  color: #111;
+  font-weight: 600;
 }
 
 #deleteDetailsBtn {
@@ -241,24 +224,16 @@ button {
   border-radius: 4px;
   font-size: 14px;
 }
-/* ------------------------------------- PASSWORD ----------------------------------------- */
+/* Pop up order creation form (Hidden by Default) */
 
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  min-height: 147px;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 30px;
+  width: 1000vh;
+  height: 147px;
   border-bottom: 4px solid #545454;
   background: #767676;
-  z-index: 100;
 }
 
 .active-navigation-background {
@@ -271,24 +246,18 @@ button {
 }
 
 .primary-navigation {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  height: 100%;
+  position: absolute;
+  inset: 0;
 }
 
 .navigation-item {
-  position: relative;
-  top: auto;
-  left: auto;
+  position: absolute;
+  top: 17px;
   display: flex;
   width: 142px;
   height: 126px;
-  flex-shrink: 0;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   color: #000;
   font-size: 20px;
   font-weight: 400;
@@ -298,11 +267,15 @@ button {
 }
 
 .navigation-home {
-  left: 25px;
+  left: 50px;
+}
+
+.navigation-request {
+  left: 250px;
 }
 
 .navigation-policies {
-  left: 100px;
+  left: 450px;
 }
 
 .navigation-icon {
@@ -333,14 +306,12 @@ button {
 }
 
 .search-form {
-  position: relative;
-  top: auto;
-  left: auto;
+  position: absolute;
+  top: 46px;
+  left: 922px;
   display: flex;
   width: 340px;
-  max-width: 100%;
   height: 53px;
-  flex-shrink: 1;
   align-items: center;
   overflow: hidden;
   border-radius: 28px;
@@ -468,21 +439,21 @@ button {
 }
 
 #date-picker {
-    padding: 1px 12px;
-    margin-left: 8px;
-    border: 1px solid #ffffff;
-    font-size: 14px;
-    color: #000000;
-    background-color: #fff;
+  padding: 1px 12px;
+  margin-left: 8px;
+  border: 1px solid #ffffff;
+  font-size: 14px;
+  color: #000000;
+  background-color: #fff;
 }
 
 #photo-input::file-selector-button {
-    padding: 8px 12px;
-    margin-left: 3px;
-    border: 1px solid #ffffff;
-    font-size: 14px;
-    color: #000000;
-    background-color: #fff;
+  padding: 8px 12px;
+  margin-left: 3px;
+  border: 1px solid #ffffff;
+  font-size: 14px;
+  color: #000000;
+  background-color: #fff;
 }
 
 .work-columns {
@@ -496,8 +467,8 @@ button {
   gap: 18px;
 
   overflow-x: auto;
-  overflow-y: visible;
-  overscroll-behavior: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 1;
 }
 
@@ -630,56 +601,6 @@ button {
 
 /* -------------------------WORK COLUMN--------------------------- */
 
-/* --------------------------COLLAPSE----------------------------- */
-/* Style the button that is used to open and close the collapsible content */
-.collapsible {
-  display: block;
-  width: 76px;
-  min-width: 76px;
-  height: 70px;
-  background-color: #ecf5fb;
-  fill: #5b80dd;
-  stroke: #fff;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.expand-button {
-  display: none;
-  width: 76px;
-  min-width: 76px;
-  height: 70px;
-  background-color: #ecf5fb;
-  fill: #d94b68;
-  stroke: #fff;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-/* Style the collapsible content. Note: hidden by default */
-.content {
-  padding: 0 18px;
-  display: none;
-  overflow: hidden;
-  background-color: #ecf5fb;
-  width: 100%;
-}
-
-  .work-column.expanded .content {
-  display: block;
-}
-/* --------------------------COLLAPSE----------------------------- */
-
-/* Match the device dropdown to the other form inputs. */
-#deviceType {
-  display: block;
-  width: 100%;
-  margin-bottom: 10px;
-  padding: 8px;
-  box-sizing: border-box;
-  font: inherit;
-}
-
 /* Styling for order cards when they live inside Kanban columns */
 .work-column .order-card {
   position: relative !important;
@@ -695,7 +616,112 @@ button {
   box-shadow: 0 2px 5px rgba(0,0,0,0.15);
 }
 
-/* --------------------------------- FOOTER ------------------------------------ */
+/* --------------------------COLLAPSE----------------------------- */
+/* Style the button that is used to open and close the collapsible content */
+.collapsible {
+  width: 76px;
+  min-width: 76px;
+  height: 70px;
+  background-color: #ecf5fb;
+  fill: #5b80dd;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+/* Style the collapsible content. Note: hidden by default */
+.content {
+  padding: 0 18px;
+  display: none;
+  overflow: hidden;
+  background-color: #ecf5fb;
+  width: 100%;
+}
+
+.work-column.expanded .content {
+  display: block;
+}
+/* --------------------------COLLAPSE----------------------------- */
+
+/* ---- Kept from Kevin's stylesheet: login pop-up, footer, expand buttons, device dropdown, terms pages ---- */
+.password-popup input,
+.password-popup textarea {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.pass-overlay {
+    display: flex; 
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgb(255, 255, 255);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; /* allows pop up to sit above all other page elements */
+  }
+
+.password-popup {
+  background: #fff;
+  padding: 24px;
+  border-radius: 8px;
+  width: 720px;        /* Widened from 360px to fit two columns */
+  max-width: 95vw;     /* Prevents overflow on smaller screens */
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.password-popup input {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+
+.pass_row {
+  display: flex;       /* Places child fieldsets side-by-side */
+  gap: 20px;           /* Adds space between the two columns */
+  margin-bottom: 16px;
+}
+
+.pass_section {
+  flex: 1;             /* Makes each section take up equal width */
+  min-width: 0;        /* Prevents inputs from breaking out of flex columns */
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 14px;
+  margin: 0;           /* Removes default bottom margin so columns align */
+}
+
+.pass_section h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.expand-button {
+  display: none;
+  width: 76px;
+  min-width: 76px;
+  height: 70px;
+  background-color: #ecf5fb;
+  fill: #d94b68;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+#deviceType {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px;
+  box-sizing: border-box;
+  font: inherit;
+}
+
 .site-footer {
   position: relative;
   z-index: 20;
@@ -798,7 +824,7 @@ button {
   }
 }
 
-[hidden] {
-  display: none !important;
+/* Keep the footer below the work columns */
+.site-footer {
+  margin-top: 830px;
 }
-/* --------------------------------- FOOTER ------------------------------------ */
