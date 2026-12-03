@@ -1,4 +1,5 @@
 require('dotenv').config();
+const fs = require('fs');
 const crypto = require('crypto');
 const db = require('./db');
 const express = require('express');
@@ -197,6 +198,106 @@ app.patch('/repairs/:id/status', async (req, res) => {
     await conn.rollback();
     console.error(err);
     res.status(500).json({ error: 'Could not update status' });
+  } finally {
+    conn.release();
+  }
+});
+
+app.patch('/repairs/:id', async (req, res) => {
+  const repairId = req.params.id;
+  const { customer, device, customer_comments } = req.body;
+
+  if (!customer || !customer.name || !customer.email || !device) {
+    return res.status(400).json({ error: 'Customer name and email are required' });
+  }
+
+  const conn = await db.getConnection();
+
+  try {
+    await conn.beginTransaction();
+
+    const [rows] = await conn.query(
+      'SELECT customer_id, device_id FROM repair_order WHERE repair_id = ? FOR UPDATE',
+      [repairId]
+    );
+
+    if (rows.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({ error: 'Repair not found' });
+    }
+
+    const { customer_id, device_id } = rows[0];
+
+    await conn.query(
+      'UPDATE customer SET name = ?, email = ?, phone = ? WHERE customer_id = ?',
+      [customer.name, customer.email, customer.phone || null, customer_id]
+    );
+    await conn.query(
+      `UPDATE device SET brand = ?, model = ?, model_number = ?, serial_number = ?
+       WHERE device_id = ?`,
+      [device.brand || null, device.model || null, device.model_number || null,
+       device.serial_number || null, device_id]
+    );
+    await conn.query(
+      'UPDATE repair_order SET customer_comments = ? WHERE repair_id = ?',
+      [customer_comments || null, repairId]
+    );
+    await conn.query(
+      `INSERT INTO edit_history (repair_id, change_type, details)
+       VALUES (?, 'Device', 'Order details edited')`,
+      [repairId]
+    );
+
+    await conn.commit();
+    res.json({ repair_id: Number(repairId) });
+  } catch (err) {
+    await conn.rollback();
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Another customer already uses that email' });
+    }
+    console.error(err);
+    res.status(500).json({ error: 'Could not update repair' });
+  } finally {
+    conn.release();
+  }
+});
+
+app.delete('/repairs/:id', async (req, res) => {
+  const repairId = req.params.id;
+  const conn = await db.getConnection();
+
+  try {
+    await conn.beginTransaction();
+
+    const [rows] = await conn.query(
+      'SELECT device_id FROM repair_order WHERE repair_id = ? FOR UPDATE',
+      [repairId]
+    );
+
+    if (rows.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({ error: 'Repair not found' });
+    }
+
+    const [photos] = await conn.query(
+      'SELECT image_url FROM repair_photo WHERE repair_id = ?',
+      [repairId]
+    );
+
+    await conn.query('DELETE FROM repair_order WHERE repair_id = ?', [repairId]);
+    await conn.query('DELETE FROM device WHERE device_id = ?', [rows[0].device_id]);
+
+    await conn.commit();
+
+    for (const photo of photos) {
+      fs.unlink(path.join(PHOTO_DIR, path.basename(photo.image_url)), () => {});
+    }
+
+    res.json({ deleted: Number(repairId) });
+  } catch (err) {
+    await conn.rollback();
+    console.error(err);
+    res.status(500).json({ error: 'Could not delete repair' });
   } finally {
     conn.release();
   }
