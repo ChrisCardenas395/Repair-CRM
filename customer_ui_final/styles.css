@@ -11,12 +11,18 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  min-width: 1280px;
+  min-height: 906px;
+  background: #fff;
+}
+
 body {
-  width: 100%;
+  min-width: 1280px;
+  min-height: 906px;
   margin: 0;
-  padding: 0;
-  overflow-x: hidden;
+  background: #fff;
+  display: flow-root;
 }
 
 button,
@@ -520,7 +526,7 @@ button {
   min-height: 76px;
   align-items: center;
   justify-content: space-between;
-  margin-top: 625px;
+  margin-top: 700px;
   margin-left: 250px;
   padding: 0 47px;
   background: #767676;

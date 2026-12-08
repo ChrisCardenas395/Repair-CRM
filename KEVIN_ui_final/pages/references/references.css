@@ -1,19 +1,20 @@
+body {
+  margin: 0;
+}
+
 .references-page .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  display: flex;
   width: 100%;
-  min-width: 0;
-  min-height: 147px;
+  z-index: 100;
   box-sizing: border-box;
+  display: flex;
+  min-height: 147px;
   align-items: center;
   justify-content: space-between;
-  padding: 0 30px;
   border-bottom: 4px solid #545454;
   background: #767676;
-  z-index: 100;
 }
 
 .references-page .navigation-item {
@@ -88,6 +89,7 @@ position: relative;
 }
 
 .references-page .terms-content section {
+  margin-top: 147px;
   max-width: none;
   min-height: 122px;
   margin-bottom: 38px;

@@ -13,15 +13,31 @@
 
 html {
   min-width: 1280px;
-  min-height: 832px;
+  min-height: 906px;
   background: #fff;
 }
 
 body {
   min-width: 1280px;
-  min-height: 832px;
+  min-height: 906px;
   margin: 0;
   background: #fff;
+  display: flow-root;
+}
+
+body.workspace-page {
+  min-height: 906px;
+  overflow-x: hidden;
+}
+
+body.workspace-page .site-footer {
+  position: relative;
+  width: calc(100% - 250px);
+  height: 76px;
+  min-height: 76px;
+  margin: 830px 0 0 250px;
+  padding: 0 47px;
+  box-sizing: border-box;
 }
 
 button,
@@ -730,8 +746,7 @@ button {
   min-height: 76px;
   align-items: center;
   justify-content: space-between;
-  margin-top: 625px;
-  margin-left: 250px;
+  margin: 34px 0 0 250px;
   padding: 0 47px;
   background: #767676;
   color: #fff;
@@ -824,11 +839,6 @@ button {
   }
 }
 
-/* Keep the footer below the work columns */
-.site-footer {
-  margin-top: 830px;
-}
-
 /* Let the page stretch to fill wider screens, and scroll down to the footer */
 .workspace {
   position: relative;
@@ -840,4 +850,15 @@ button {
 /* Keep the top bar in front of the page when scrolling */
 .site-header {
   z-index: 100;
+}
+
+/* Final home-page footer boundary */
+body.workspace-page .site-footer {
+  position: absolute !important;
+  top: 830px !important;
+  left: 250px !important;
+  width: calc(100vw - 250px) !important;
+  height: 76px !important;
+  min-height: 76px !important;
+  margin: 0 !important;
 }
