@@ -6,6 +6,7 @@ let repairs = [];
 let selectedRepair = null;
 let selectionVersion = 0;
 let saving = false;
+const newRepairs = new Set();
 
 // Requests go to the Express server that serves this page.
 async function request(url, options = {}) {
@@ -29,13 +30,8 @@ function report(error) { alert(error.message || 'The request could not be comple
 function renderOrders() {
   const query = searchInput.value.trim().toLowerCase();
   document.querySelectorAll('[data-repair-id]').forEach(card => card.remove());
-  columns.forEach(column => {
-    column.querySelector('.customer-request').hidden = true;
-  });
-
   for (const repair of repairs) {
     if (!`${repair.repair_id} ${repair.customer} ${repair.model || ''} ${repair.status}`.toLowerCase().includes(query)) continue;
-
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'order-card';
@@ -45,7 +41,7 @@ function renderOrders() {
     card.textContent = repair.model || `Repair #${repair.repair_id}`;
     card.title = `Repair #${repair.repair_id} for ${repair.customer}`;
     card.addEventListener('click', () => selectRepair(repair.repair_id));
-
+    // Use Chris's drag handlers with the saved repair ID.
     card.addEventListener('dragstart', event => {
       if (saving) return event.preventDefault();
       selectionVersion++;
@@ -54,16 +50,15 @@ function renderOrders() {
       card.style.opacity = '0.4';
     });
     card.addEventListener('dragend', () => { card.style.opacity = '1'; });
-
     const column = columns[statuses.indexOf(repair.status)];
-    if (column) placeCard(card, column);
+    if (column && !newRepairs.has(repair.repair_id)) {
+      placeCard(card, column);
+    } else {
+      document.querySelector('.orders-sidebar').insertBefore(card, document.querySelector('.create-order'));
+    }
   }
-
-  if (!selectedRepair) columns.forEach(column => {
-    column.querySelector('.customer-request').hidden = true;
-  });
+  if (!selectedRepair) columns.forEach(column => { column.querySelector('.customer-request').hidden = true; });
 }
-
 async function loadOrders() {
   repairs = await request('/repairs');
   renderOrders();
@@ -74,13 +69,11 @@ searchInput.addEventListener('input', renderOrders);
 // Put the saved card in its status column and open that column.
 function placeCard(card, column) {
   const previousColumn = card.closest('.work-column');
-  const content = column.querySelector('.content');
-  content.insertBefore(card, column.querySelector('.customer-request'));
+  column.querySelector('.content').insertBefore(card, column.querySelector('.customer-request'));
   column.classList.remove('collapsed');
   column.classList.add('expanded');
   column.querySelector('.collapsible').style.display = 'none';
   column.querySelector('.expand-button').style.display = 'block';
-
   // Close the previous column if there are no orders left in it.
   if (previousColumn && previousColumn !== column && !previousColumn.querySelector('.order-card')) {
     previousColumn.classList.remove('expanded');
@@ -102,6 +95,7 @@ columns.forEach((column, index) => {
     if (!repair) return;
     const status = statuses[index];
     if (repair.status === status) {
+      newRepairs.delete(repair.repair_id);
       placeCard(card, column);
       return;
     }
@@ -111,6 +105,7 @@ columns.forEach((column, index) => {
       await request(`/repairs/${repair.repair_id}/status`, json('PATCH', { status }));
       saved = true;
       repair.status = status;
+      newRepairs.delete(repair.repair_id);
       placeCard(card, column);
       if (selectedRepair?.repair_id === repair.repair_id) {
         const [updated, history] = await Promise.all([request(`/repairs/${repair.repair_id}`), request(`/repairs/${repair.repair_id}/history`)]);
@@ -180,19 +175,16 @@ function fillWorkspace(repair, history) {
     const article = column.querySelector('.customer-request');
     const note = column.querySelector('.note-box');
     const date = column.querySelector('input[type="date"]');
-
     article.hidden = position !== index;
     note.textContent = position === index ? repair.notes.at(-1)?.body || '' : '';
     note.contentEditable = position === index ? 'true' : 'false';
-
     const latest = history.at(-1)?.changed_at || repair.date_created;
+    // This date comes from saved history; typing a date would not update the database.
     date.readOnly = true;
     date.value = position === index && latest ? String(latest).slice(0, 10) : '';
-
     const fileInput = column.querySelector('input[type="file"]');
     fileInput.value = '';
     fileInput.disabled = position !== index;
-
     const preview = column.querySelector('[id="photo-preview"]');
     preview.replaceChildren();
     if (position === index) showPhotos(preview, repair.photos);
@@ -321,6 +313,7 @@ document.getElementById('repairOrderForm').addEventListener('submit', async even
       customer_comments: input('complaint'),
     }));
     created = true;
+    newRepairs.add(result.repair_id);
     event.target.reset();
     document.getElementById('popupOverlay').style.display = 'none';
     await loadOrders();
@@ -336,24 +329,23 @@ function validDeviceType(value) {
 }
 
 // The popup only closes after the server accepts the password.
-let signingIn = false;
-const passwordForm = document.getElementById('passwordForm');
-if (passwordForm) passwordForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (signingIn) return;
-  signingIn = true;
-  const password = document.getElementById('password');
-  password.disabled = true;
-  try {
-    await request('/auth/login', json('POST', { password: password.value }));
-    password.value = '';
-    document.getElementById('passwordOverlay').style.display = 'none';
-    try { await loadOrders(); } catch (error) { report(new Error(`Signed in, but could not load repairs. Reload to try again. ${error.message}`)); }
-  } catch (error) {
-    password.value = '';
-    report(error);
-  } finally { password.disabled = false; signingIn = false; password.focus(); }
-});
+// let signingIn = false;
+// document.getElementById('passwordForm').addEventListener('submit', async event => {
+//   event.preventDefault();
+//   if (signingIn) return;
+//   signingIn = true;
+//   const password = document.getElementById('password');
+//   password.disabled = true;
+//   try {
+//     await request('/auth/login', json('POST', { password: password.value }));
+//     password.value = '';
+//     document.getElementById('passwordOverlay').style.display = 'none';
+//     try { await loadOrders(); } catch (error) { report(new Error(`Signed in, but could not load repairs. Reload to try again. ${error.message}`)); }
+//   } catch (error) {
+//     password.value = '';
+//     report(error);
+//   } finally { password.disabled = false; signingIn = false; password.focus(); }
+//});
 const partStatuses = ['Needed', 'Ordered', 'Received', 'Installed'];
 
 // Edit history: list the changes recorded for this repair.
@@ -480,15 +472,9 @@ document.getElementById('part-form').addEventListener('submit', event => {
 });
 
 // Reuse an existing session on refresh, and otherwise wait for the password.
-request('/auth/session').then(async session => {
-  if (session.authenticated && !signingIn) {
-    document.getElementById('passwordOverlay').style.display = 'none';
-    await loadOrders();
-  }
-}).catch(report);
-
-// Immediately hide every static Kanban panel as soon as the script executes, before authentication or order loading.
-columns.forEach(column => {
-  const panel = column.querySelector('.customer-request');
-  if (panel) panel.hidden = true;
-});
+// request('/auth/session').then(async session => {
+//   if (session.authenticated && !signingIn) {
+//     document.getElementById('passwordOverlay').style.display = 'none';
+//     await loadOrders();
+//   }
+// }).catch(report);
