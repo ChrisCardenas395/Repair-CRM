@@ -329,23 +329,23 @@ function validDeviceType(value) {
 }
 
 // The popup only closes after the server accepts the password.
-// let signingIn = false;
-// document.getElementById('passwordForm').addEventListener('submit', async event => {
-//   event.preventDefault();
-//   if (signingIn) return;
-//   signingIn = true;
-//   const password = document.getElementById('password');
-//   password.disabled = true;
-//   try {
-//     await request('/auth/login', json('POST', { password: password.value }));
-//     password.value = '';
-//     document.getElementById('passwordOverlay').style.display = 'none';
-//     try { await loadOrders(); } catch (error) { report(new Error(`Signed in, but could not load repairs. Reload to try again. ${error.message}`)); }
-//   } catch (error) {
-//     password.value = '';
-//     report(error);
-//   } finally { password.disabled = false; signingIn = false; password.focus(); }
-//});
+let signingIn = false;
+document.getElementById('passwordForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (signingIn) return;
+  signingIn = true;
+  const password = document.getElementById('password');
+  password.disabled = true;
+  try {
+    await request('/auth/login', json('POST', { password: password.value }));
+    password.value = '';
+    document.getElementById('passwordOverlay').style.display = 'none';
+    try { await loadOrders(); } catch (error) { report(new Error(`Signed in, but could not load repairs. Reload to try again. ${error.message}`)); }
+  } catch (error) {
+    password.value = '';
+    report(error);
+  } finally { password.disabled = false; signingIn = false; password.focus(); }
+});
 const partStatuses = ['Needed', 'Ordered', 'Received', 'Installed'];
 
 // Edit history: list the changes recorded for this repair.
@@ -472,9 +472,9 @@ document.getElementById('part-form').addEventListener('submit', event => {
 });
 
 // Reuse an existing session on refresh, and otherwise wait for the password.
-// request('/auth/session').then(async session => {
-//   if (session.authenticated && !signingIn) {
-//     document.getElementById('passwordOverlay').style.display = 'none';
-//     await loadOrders();
-//   }
-// }).catch(report);
+request('/auth/session').then(async session => {
+  if (session.authenticated && !signingIn) {
+    document.getElementById('passwordOverlay').style.display = 'none';
+    await loadOrders();
+  }
+}).catch(report);
